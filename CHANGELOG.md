@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.4.1](https://github.com/yuya-takeyama/strict-s3-sync/compare/v0.4.0...v0.4.1) - 2026-12-17
+
+- fix(release): reference slsa-github-generator by tag by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/60
+
 ## [v0.4.0](https://github.com/yuya-takeyama/strict-s3-sync/compare/v0.3.0...v0.4.0) - 2026-12-17
 
 - chore(deps): update actions/create-github-app-token from v1.9.0 to v2.1.1 by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/55
