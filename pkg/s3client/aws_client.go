@@ -156,16 +156,41 @@ func (c *AWSClient) putObjectMultipart(ctx context.Context, req *PutObjectReques
 	return nil
 }
 
-func (c *AWSClient) DeleteObject(ctx context.Context, req *DeleteObjectRequest) error {
-	_, err := c.client.DeleteObject(ctx, &s3.DeleteObjectInput{
-		Bucket: aws.String(req.Bucket),
-		Key:    aws.String(req.Key),
-	})
-	if err != nil {
-		return fmt.Errorf("failed to delete object: %w", err)
+func (c *AWSClient) DeleteObjects(ctx context.Context, req *DeleteObjectsRequest) (*DeleteObjectsResult, error) {
+	if len(req.Keys) == 0 {
+		return &DeleteObjectsResult{}, nil
+	}
+	if len(req.Keys) > MaxDeleteObjectsKeys {
+		return nil, fmt.Errorf("too many keys for one DeleteObjects request: %d (max %d)", len(req.Keys), MaxDeleteObjectsKeys)
 	}
 
-	return nil
+	objects := make([]types.ObjectIdentifier, len(req.Keys))
+	for i, key := range req.Keys {
+		objects[i] = types.ObjectIdentifier{Key: aws.String(key)}
+	}
+
+	// Quiet mode makes S3 return only the keys that failed.
+	resp, err := c.client.DeleteObjects(ctx, &s3.DeleteObjectsInput{
+		Bucket: aws.String(req.Bucket),
+		Delete: &types.Delete{
+			Objects: objects,
+			Quiet:   aws.Bool(true),
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to delete objects: %w", err)
+	}
+
+	result := &DeleteObjectsResult{}
+	for _, e := range resp.Errors {
+		result.Errors = append(result.Errors, DeleteObjectError{
+			Key:     aws.ToString(e.Key),
+			Code:    aws.ToString(e.Code),
+			Message: aws.ToString(e.Message),
+		})
+	}
+
+	return result, nil
 }
 
 func calculatePartSize(fileSize int64) int64 {
