@@ -8,7 +8,7 @@ A strict S3 sync tool that uses CRC64NVME checksums for accurate synchronization
 - **Concurrent operations**: Uploads/deletes with configurable parallelism
 - **Smart sync**: Only transfers files that have actually changed
 - **Exclude patterns**: Support for glob patterns (including `**` wildcards)
-- **Delete synchronization**: Optionally remove files from S3 that don't exist locally
+- **Delete synchronization**: Optionally remove files from S3 that don't exist locally, in batches of up to 1,000 objects per `DeleteObjects` request
 - **Dry run mode**: Preview changes before applying them
 
 ## Installation
@@ -52,7 +52,7 @@ strict-s3-sync <LocalPath> <S3Uri> [options]
 - `--exclude <pattern>`: Exclude patterns (can be specified multiple times)
 - `--delete`: Delete files in destination that don't exist in source
 - `--dryrun`: Show what would be done without actually doing it
-- `--concurrency <n>`: Number of concurrent operations (default: 32)
+- `--concurrency <n>`: Number of concurrent operations (default: 32). Each upload and each delete batch counts as one operation
 - `--profile <profile>`: AWS profile to use
 - `--region <region>`: AWS region (uses default if not specified)
 - `--quiet`: Suppress output
@@ -189,7 +189,7 @@ Failed operations appear in the `errors` array with error messages.
    - New files (not in S3) → Upload
    - Different sizes → Upload
    - Same size → Compare CRC64NVME checksums
-4. **Execution**: Performs uploads/deletes in parallel
+4. **Execution**: Performs uploads in parallel. Deletes are sent with `DeleteObjects` in batches of up to 1,000 keys, and the batches also run in parallel. Each key still appears on its own in the log and the result JSON, and a key that S3 fails to delete is reported as a failed operation
 
 ## CRC64NVME Checksum Handling
 
@@ -216,6 +216,8 @@ Failed operations appear in the `errors` array with error messages.
   ]
 }
 ```
+
+`DeleteObjects` is authorized by the `s3:DeleteObject` action, so no extra permission is needed for batched deletes.
 
 ## Performance Tips
 

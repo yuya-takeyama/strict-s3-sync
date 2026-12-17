@@ -9,10 +9,10 @@ import (
 
 // mockS3Client is a mock implementation of s3client.Client for testing
 type mockS3Client struct {
-	listObjectsFunc  func(ctx context.Context, req *s3client.ListObjectsRequest) ([]s3client.ItemMetadata, error)
-	headObjectFunc   func(ctx context.Context, req *s3client.HeadObjectRequest) (*s3client.ObjectInfo, error)
-	putObjectFunc    func(ctx context.Context, req *s3client.PutObjectRequest) error
-	deleteObjectFunc func(ctx context.Context, req *s3client.DeleteObjectRequest) error
+	listObjectsFunc   func(ctx context.Context, req *s3client.ListObjectsRequest) ([]s3client.ItemMetadata, error)
+	headObjectFunc    func(ctx context.Context, req *s3client.HeadObjectRequest) (*s3client.ObjectInfo, error)
+	putObjectFunc     func(ctx context.Context, req *s3client.PutObjectRequest) error
+	deleteObjectsFunc func(ctx context.Context, req *s3client.DeleteObjectsRequest) (*s3client.DeleteObjectsResult, error)
 }
 
 func (m *mockS3Client) ListObjects(ctx context.Context, req *s3client.ListObjectsRequest) ([]s3client.ItemMetadata, error) {
@@ -36,11 +36,11 @@ func (m *mockS3Client) PutObject(ctx context.Context, req *s3client.PutObjectReq
 	return fmt.Errorf("PutObject not implemented")
 }
 
-func (m *mockS3Client) DeleteObject(ctx context.Context, req *s3client.DeleteObjectRequest) error {
-	if m.deleteObjectFunc != nil {
-		return m.deleteObjectFunc(ctx, req)
+func (m *mockS3Client) DeleteObjects(ctx context.Context, req *s3client.DeleteObjectsRequest) (*s3client.DeleteObjectsResult, error) {
+	if m.deleteObjectsFunc != nil {
+		return m.deleteObjectsFunc(ctx, req)
 	}
-	return fmt.Errorf("DeleteObject not implemented")
+	return nil, fmt.Errorf("DeleteObjects not implemented")
 }
 
 // mockLogger is a mock implementation of logger.Logger for testing

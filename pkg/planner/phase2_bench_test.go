@@ -36,8 +36,8 @@ func (c *benchMockS3Client) PutObject(ctx context.Context, req *s3client.PutObje
 	return nil
 }
 
-func (c *benchMockS3Client) DeleteObject(ctx context.Context, req *s3client.DeleteObjectRequest) error {
-	return nil
+func (c *benchMockS3Client) DeleteObjects(ctx context.Context, req *s3client.DeleteObjectsRequest) (*s3client.DeleteObjectsResult, error) {
+	return &s3client.DeleteObjectsResult{}, nil
 }
 
 // ベンチマーク用のテストファイルを作成
