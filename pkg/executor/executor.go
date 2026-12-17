@@ -136,7 +136,7 @@ func (e *Executor) deleteBatch(ctx context.Context, items []planner.Item, batch 
 	})
 
 	var keyErrors map[string]s3client.DeleteObjectError
-	if err == nil {
+	if err == nil && resp != nil {
 		keyErrors = make(map[string]s3client.DeleteObjectError, len(resp.Errors))
 		for _, keyErr := range resp.Errors {
 			keyErrors[keyErr.Key] = keyErr
