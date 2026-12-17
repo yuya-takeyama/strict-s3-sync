@@ -9,11 +9,11 @@ checksum:
     - all
 registries:
   - type: standard
-    ref: v4.388.0 # renovate: depName=aquaproj/aqua-registry
+    ref: v4.606.0 # renovate: depName=aquaproj/aqua-registry
 packages:
-  - name: cli/cli@v2.76.0
-  - name: suzuki-shunsuke/pinact@v3.3.2
-  - name: sigstore/cosign@v2.5.3
-  - name: google/go-licenses@v1.6.0
-  - name: goreleaser/goreleaser@v2.11.1
-  - name: anchore/syft@v1.29.1
+  - name: cli/cli@v2.108.0
+  - name: suzuki-shunsuke/pinact@v5.0.2
+  - name: sigstore/cosign@v2.6.6
+  - name: google/go-licenses@v2.0.1
+  - name: goreleaser/goreleaser@v2.20.6
+  - name: anchore/syft@v1.58.0
