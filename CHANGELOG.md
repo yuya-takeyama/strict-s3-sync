@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.0](https://github.com/yuya-takeyama/strict-s3-sync/compare/v0.3.0...v0.4.0) - 2026-12-17
+
+- chore(deps): update actions/create-github-app-token from v1.9.0 to v2.1.1 by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/55
+- feat: delete objects in batches with DeleteObjects by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/57
+- chore(deps): update Go, Go modules, aqua packages and GitHub Actions by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/59
+
 ## [v0.3.0](https://github.com/yuya-takeyama/strict-s3-sync/compare/v0.2.0...v0.3.0) - 2025-08-10
 - feat: separate plan and result JSON outputs with improved structure by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/52
 - refactor: rename "action" to "result" field in result JSON by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/54
