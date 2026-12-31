@@ -95,6 +95,42 @@ strict-s3-sync ./local-folder s3://my-bucket/prefix/ --plan-json-file plan.json 
 strict-s3-sync ./local-folder s3://my-bucket/prefix/ --dryrun --plan-json-file plan.json
 ```
 
+## Using as a Go Package
+
+The `planner` and `executor` packages can be used without the CLI. `Options.Headers` specifies `Content-Type` and `Cache-Control` for each file, which the CLI does not support:
+
+```go
+client := s3client.NewAWSClient(cfg)
+
+items, err := planner.NewFSToS3Planner(client, log).Plan(ctx,
+	planner.Source{Type: planner.SourceTypeFileSystem, Path: "./dist"},
+	planner.Destination{Type: planner.DestTypeS3, Path: "s3://my-bucket/prefix/"},
+	planner.Options{
+		DeleteEnabled: true,
+		// path is relative to the source directory, such as "blog/feed.xml".
+		Headers: func(path string) (planner.ObjectHeaders, error) {
+			if strings.HasPrefix(path, "immutable/") {
+				return planner.ObjectHeaders{CacheControl: "public, max-age=31536000, immutable"}, nil
+			}
+			return planner.ObjectHeaders{CacheControl: "no-cache"}, nil
+		},
+	},
+)
+if err != nil {
+	return err
+}
+
+for _, result := range executor.NewExecutor(client, log, 32).Execute(ctx, items) {
+	if result.Error != nil {
+		return result.Error
+	}
+}
+```
+
+- A file whose content is the same but whose specified headers differ from the ones stored in S3 is uploaded again (reason: `headers differ`). This needs no extra requests, because the headers come with the checksum. As with any upload, the whole object is replaced, so other metadata set on it outside this tool is lost.
+- An empty field is not compared. An empty `ContentType` is guessed from the file extension on upload, and an empty `CacheControl` is not sent. Clearing a `CacheControl` that was set before therefore does not upload the file again.
+- An error from `Headers` stops the plan before anything is uploaded.
+
 ## JSON Output Formats
 
 ### Plan JSON (`--plan-json-file`)

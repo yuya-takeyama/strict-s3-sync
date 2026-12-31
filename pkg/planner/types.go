@@ -27,6 +27,8 @@ type ItemMetadata struct {
 	Size     int64
 	ModTime  time.Time
 	Checksum string
+	// Headers are the specified headers of a source file.
+	Headers ObjectHeaders
 }
 
 type Source struct {
@@ -45,6 +47,12 @@ type Options struct {
 	DeleteEnabled bool
 	Excludes      []string
 	Logger        logger.Logger
+	// Headers returns the headers of a source file. path is relative to the source
+	// directory and separated by "/". Specified headers are sent with uploads, and
+	// an object whose stored headers differ from them is uploaded again even if its
+	// content is the same. An error stops the plan. If Headers is nil, headers are
+	// neither specified nor compared.
+	Headers func(path string) (ObjectHeaders, error)
 }
 
 type Action string

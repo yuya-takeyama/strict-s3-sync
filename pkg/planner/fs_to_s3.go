@@ -48,6 +48,21 @@ func (p *FSToS3Planner) Plan(ctx context.Context, source Source, dest Destinatio
 		return nil, fmt.Errorf("failed to gather local files: %w", err)
 	}
 
+	if opts.Headers != nil {
+		for i, file := range localFiles {
+			headers, err := opts.Headers(file.Path)
+			if err != nil {
+				return nil, fmt.Errorf("failed to get headers for %s: %w", file.Path, err)
+			}
+			// HTTP drops surrounding spaces. Keeping them would make the values differ
+			// from the stored ones on every sync.
+			localFiles[i].Headers = ObjectHeaders{
+				ContentType:  strings.TrimSpace(headers.ContentType),
+				CacheControl: strings.TrimSpace(headers.CacheControl),
+			}
+		}
+	}
+
 	s3ClientObjects, err := p.client.ListObjects(ctx, &s3client.ListObjectsRequest{
 		Bucket: bucket,
 		Prefix: prefix,
@@ -196,6 +211,10 @@ func (p *FSToS3Planner) Phase2CollectChecksums(ctx context.Context, items []Item
 						ItemRef:        task.item,
 						SourceChecksum: sourceChecksum,
 						DestChecksum:   objInfo.Checksum,
+						DestHeaders: ObjectHeaders{
+							ContentType:  objInfo.ContentType,
+							CacheControl: objInfo.CacheControl,
+						},
 					},
 				}
 			}
