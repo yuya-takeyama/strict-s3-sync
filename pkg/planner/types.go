@@ -55,6 +55,13 @@ const (
 	ActionSkip   Action = "skip"
 )
 
+// ObjectHeaders are the headers stored with an S3 object. An empty field means
+// that the header is not specified.
+type ObjectHeaders struct {
+	ContentType  string
+	CacheControl string
+}
+
 type Item struct {
 	Action    Action
 	LocalPath string
@@ -63,4 +70,7 @@ type Item struct {
 	Size      int64
 	Reason    string
 	Checksum  string
+	// Headers are sent with the upload. An empty ContentType is guessed from the
+	// file extension.
+	Headers ObjectHeaders
 }

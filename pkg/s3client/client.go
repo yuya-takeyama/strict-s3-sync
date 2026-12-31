@@ -27,8 +27,10 @@ type Client interface {
 const MaxDeleteObjectsKeys = 1000
 
 type ObjectInfo struct {
-	Size     int64
-	Checksum string
+	Size         int64
+	Checksum     string
+	ContentType  string
+	CacheControl string
 }
 
 type ListObjectsRequest struct {
@@ -42,12 +44,13 @@ type HeadObjectRequest struct {
 }
 
 type PutObjectRequest struct {
-	Bucket      string
-	Key         string
-	Body        io.Reader
-	Size        int64
-	Checksum    string
-	ContentType string
+	Bucket       string
+	Key          string
+	Body         io.Reader
+	Size         int64
+	Checksum     string
+	ContentType  string
+	CacheControl string
 }
 
 type DeleteObjectsRequest struct {
