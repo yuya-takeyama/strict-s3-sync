@@ -85,7 +85,9 @@ func (c *AWSClient) HeadObject(ctx context.Context, req *HeadObjectRequest) (*Ob
 	}
 
 	info := &ObjectInfo{
-		Size: aws.ToInt64(resp.ContentLength),
+		Size:         aws.ToInt64(resp.ContentLength),
+		ContentType:  aws.ToString(resp.ContentType),
+		CacheControl: aws.ToString(resp.CacheControl),
 	}
 
 	if resp.ChecksumCRC64NVME != nil {
@@ -115,6 +117,9 @@ func (c *AWSClient) putObjectSimple(ctx context.Context, req *PutObjectRequest) 
 	if req.ContentType != "" {
 		input.ContentType = aws.String(req.ContentType)
 	}
+	if req.CacheControl != "" {
+		input.CacheControl = aws.String(req.CacheControl)
+	}
 
 	_, err := c.client.PutObject(ctx, input)
 	if err != nil {
@@ -141,6 +146,9 @@ func (c *AWSClient) putObjectMultipart(ctx context.Context, req *PutObjectReques
 
 	if req.ContentType != "" {
 		input.ContentType = aws.String(req.ContentType)
+	}
+	if req.CacheControl != "" {
+		input.CacheControl = aws.String(req.CacheControl)
 	}
 
 	// Ensure Body is seekable for multipart upload

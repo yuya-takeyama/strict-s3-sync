@@ -273,3 +273,47 @@ func TestExecute_UploadsAndDeletes(t *testing.T) {
 		t.Errorf("delete logs = %v", log.deletes)
 	}
 }
+
+func TestExecute_UploadHeaders(t *testing.T) {
+	tests := []struct {
+		name      string
+		file      string
+		headers   planner.ObjectHeaders
+		wantType  string
+		wantCache string
+	}{
+		{"given", "index.xml", planner.ObjectHeaders{ContentType: "application/rss+xml", CacheControl: "no-cache"}, "application/rss+xml", "no-cache"},
+		{"type falls back to the extension", "index.html", planner.ObjectHeaders{CacheControl: "no-cache"}, "text/html; charset=utf-8", "no-cache"},
+		{"unset", "index.html", planner.ObjectHeaders{}, "text/html; charset=utf-8", ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			localPath := filepath.Join(t.TempDir(), tt.file)
+			if err := os.WriteFile(localPath, []byte("hello"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			client := &mockS3Client{}
+			results := NewExecutor(client, &mockLogger{}, 1).Execute(context.Background(), []planner.Item{{
+				Action:    planner.ActionUpload,
+				LocalPath: localPath,
+				Bucket:    "bucket",
+				Key:       tt.file,
+				Size:      5,
+				Headers:   tt.headers,
+			}})
+			if results[0].Error != nil {
+				t.Fatalf("upload failed: %v", results[0].Error)
+			}
+
+			got := client.putRequests[0]
+			if got.ContentType != tt.wantType {
+				t.Errorf("ContentType = %q, want %q", got.ContentType, tt.wantType)
+			}
+			if got.CacheControl != tt.wantCache {
+				t.Errorf("CacheControl = %q, want %q", got.CacheControl, tt.wantCache)
+			}
+		})
+	}
+}

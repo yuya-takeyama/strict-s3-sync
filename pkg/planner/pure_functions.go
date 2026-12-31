@@ -29,7 +29,7 @@ func Phase1Compare(source []ItemMetadata, dest []ItemMetadata, deleteEnabled boo
 
 	for path, srcItem := range sourceMap {
 		if destItem, exists := destMap[path]; exists {
-			ref := ItemRef{Path: path, Size: srcItem.Size}
+			ref := ItemRef{Path: path, Size: srcItem.Size, Headers: srcItem.Headers}
 
 			if srcItem.Size != destItem.Size {
 				result.SizeMismatch = append(result.SizeMismatch, ref)
@@ -40,8 +40,9 @@ func Phase1Compare(source []ItemMetadata, dest []ItemMetadata, deleteEnabled boo
 			}
 		} else {
 			result.NewItems = append(result.NewItems, ItemRef{
-				Path: path,
-				Size: srcItem.Size,
+				Path:    path,
+				Size:    srcItem.Size,
+				Headers: srcItem.Headers,
 			})
 		}
 	}
@@ -72,6 +73,7 @@ func Phase3GeneratePlan(phase1 Phase1Result, checksums []ChecksumData, localBase
 			Key:       path.Join(prefix, ref.Path),
 			Size:      ref.Size,
 			Reason:    "new file",
+			Headers:   ref.Headers,
 		})
 	}
 
@@ -83,6 +85,7 @@ func Phase3GeneratePlan(phase1 Phase1Result, checksums []ChecksumData, localBase
 			Key:       path.Join(prefix, ref.Path),
 			Size:      ref.Size,
 			Reason:    "size differs",
+			Headers:   ref.Headers,
 		})
 	}
 
@@ -101,9 +104,20 @@ func Phase3GeneratePlan(phase1 Phase1Result, checksums []ChecksumData, localBase
 					Key:       path.Join(prefix, ref.Path),
 					Size:      ref.Size,
 					Reason:    "checksum differs",
+					Headers:   ref.Headers,
+				})
+			} else if headersDiffer(ref.Headers, cs.DestHeaders) {
+				items = append(items, Item{
+					Action:    ActionUpload,
+					LocalPath: filepath.Join(localBase, ref.Path),
+					Bucket:    bucket,
+					Key:       path.Join(prefix, ref.Path),
+					Size:      ref.Size,
+					Reason:    "headers differ",
+					Headers:   ref.Headers,
 				})
 			} else {
-				// Checksum matches, file is unchanged
+				// Checksum and headers match, file is unchanged
 				items = append(items, Item{
 					Action:    ActionSkip,
 					LocalPath: filepath.Join(localBase, ref.Path),
@@ -111,6 +125,7 @@ func Phase3GeneratePlan(phase1 Phase1Result, checksums []ChecksumData, localBase
 					Key:       path.Join(prefix, ref.Path),
 					Size:      ref.Size,
 					Reason:    "unchanged",
+					Headers:   ref.Headers,
 				})
 			}
 		}
@@ -135,6 +150,13 @@ func Phase3GeneratePlan(phase1 Phase1Result, checksums []ChecksumData, localBase
 	})
 
 	return items
+}
+
+// headersDiffer reports whether an object's stored headers differ from the specified
+// ones. Headers that are not specified are ignored: S3 may have set its own default.
+func headersDiffer(specified, stored ObjectHeaders) bool {
+	return (specified.ContentType != "" && specified.ContentType != stored.ContentType) ||
+		(specified.CacheControl != "" && specified.CacheControl != stored.CacheControl)
 }
 
 func sortPhase1Result(result *Phase1Result) {

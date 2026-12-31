@@ -171,14 +171,18 @@ func (e *Executor) uploadFile(ctx context.Context, item planner.Item) error {
 	}
 	defer file.Close()
 
-	contentType := guessContentType(item.LocalPath)
+	contentType := item.Headers.ContentType
+	if contentType == "" {
+		contentType = guessContentType(item.LocalPath)
+	}
 	err = e.client.PutObject(ctx, &s3client.PutObjectRequest{
-		Bucket:      item.Bucket,
-		Key:         item.Key,
-		Body:        file,
-		Size:        item.Size,
-		Checksum:    item.Checksum,
-		ContentType: contentType,
+		Bucket:       item.Bucket,
+		Key:          item.Key,
+		Body:         file,
+		Size:         item.Size,
+		Checksum:     item.Checksum,
+		ContentType:  contentType,
+		CacheControl: item.Headers.CacheControl,
 	})
 	if err != nil {
 		return fmt.Errorf("failed to upload: %w", err)
