@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.5.0](https://github.com/yuya-takeyama/strict-s3-sync/compare/v0.4.1...v0.5.0) - 2026-12-31
+
+- feat: compare and sync Content-Type and Cache-Control by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/62
+
 ## [v0.4.1](https://github.com/yuya-takeyama/strict-s3-sync/compare/v0.4.0...v0.4.1) - 2026-12-17
 
 - fix(release): reference slsa-github-generator by tag by @yuya-takeyama in https://github.com/yuya-takeyama/strict-s3-sync/pull/60
